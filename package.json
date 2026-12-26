@@ -9,6 +9,8 @@
     "test:category": "playwright test tests/category-listing",
     "test:article": "playwright test tests/article-detail/article-detail.spec.ts",
     "test:gallery": "playwright test tests/gallery-article-type/gallery-article-type.spec.ts",
+    "test:video": "playwright test tests/video-article-type/video-article-type.spec.ts",
+    "test:live-blog": "playwright test tests/live-blog-article-type/live-blog-article-type.spec.ts",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",

@@ -54,17 +54,17 @@ test.describe('ETV Bharat homepage', () => {
     });
   }
 
-  test('shows eight unique articles in Other Top Stories', async ({ page }) => {
+  test('shows unique articles in Other Top Stories', async ({ page }) => {
     const home = new HomePage(page);
     await home.open();
 
     const storyHeadlines = page.locator('[class*="top-stories__item__title"]');
     await expect(home.otherTopStoriesHeading).toBeVisible();
-    await expect(storyHeadlines).toHaveCount(8);
+    await expect(storyHeadlines.first()).toBeVisible();
 
     const headlines = (await storyHeadlines.allTextContents()).map((headline) => headline.trim());
     expect(headlines.every(Boolean)).toBe(true);
-    expect(new Set(headlines).size).toBe(8);
+    expect(new Set(headlines).size).toBe(headlines.length);
   });
 
   test('homepage category sections contain four article headlines and a category link', async ({

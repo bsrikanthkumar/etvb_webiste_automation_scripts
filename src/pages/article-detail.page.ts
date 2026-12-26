@@ -79,13 +79,14 @@ export class ArticleDetailPage {
   private async openFirstArticleFromListing(
     listingHref: string,
     description: string,
+    articleSelector = 'a[class*="category-card__title"]',
   ): Promise<SelectedArticle> {
     const listingResponse = await this.page.goto(listingHref, {
       waitUntil: 'domcontentloaded',
     });
     expect(listingResponse?.ok(), `${description} listing should load`).toBeTruthy();
 
-    const firstArticle = this.page.locator('a[class*="category-card__title"]').first();
+    const firstArticle = this.page.locator(articleSelector).first();
     await expect(firstArticle, `${description} listing should contain an article`).toBeVisible();
 
     const title = (await firstArticle.innerText()).trim();
@@ -117,7 +118,11 @@ export class ArticleDetailPage {
       throw new Error(`No category destination was found on the ${languageCode} homepage`);
     }
 
-    return this.openFirstArticleFromListing(categoryHref, languageCode);
+    return this.openFirstArticleFromListing(
+      categoryHref,
+      languageCode,
+      'a[class*="category-card__title"]:not([href*="/videos/"])',
+    );
   }
 
   async openInvalidArticle(): Promise<Response | null> {

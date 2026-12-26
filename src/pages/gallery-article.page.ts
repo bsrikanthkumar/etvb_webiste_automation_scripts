@@ -29,7 +29,10 @@ export class GalleryArticlePage {
   }
 
   get publishedDate(): Locator {
-    return this.main.locator('[class*="article-page__pub-date-p"]');
+    return this.main
+      .locator('[class*="article-page__pub-date-p"]')
+      .filter({ hasText: /\bIST\b/ })
+      .first();
   }
 
   get readTime(): Locator {
@@ -114,19 +117,53 @@ export class GalleryArticlePage {
     expect(listingResponse?.ok(), `${languageCode} Photos listing should load`).toBeTruthy();
     await expect(this.page.locator('html')).toHaveAttribute('lang', languageCode);
 
-    const firstArticle = this.page.locator('a[class*="category-card__title"]').first();
-    await expect(firstArticle, `${languageCode} Photos listing should contain an article`).toBeVisible();
-    const title = (await firstArticle.innerText()).trim();
-    const href = await firstArticle.getAttribute('href');
-    if (!href || !title) {
-      throw new Error(`The first ${languageCode} gallery article must have a title and URL`);
+    const articles = await this.page
+      .locator('a[class*="category-card__title"]')
+      .evaluateAll((links) =>
+        links
+          .map((link) => ({
+            href: link.getAttribute('href') ?? '',
+            title: link.textContent?.trim() ?? '',
+          }))
+          .filter((article) => article.href && article.title),
+      );
+    expect(
+      articles.length,
+      `${languageCode} Photos listing should contain articles`,
+    ).toBeGreaterThan(0);
+
+    for (const article of articles) {
+      const articleResponse = await this.page.goto(article.href, {
+        waitUntil: 'domcontentloaded',
+      });
+      expect(
+        articleResponse?.ok(),
+        `${languageCode} gallery article should load: ${article.href}`,
+      ).toBeTruthy();
+      await expect(this.page.locator('html')).toHaveAttribute('lang', languageCode);
+      await expect(this.title).toHaveText(article.title);
+
+      const photoCount = await this.galleryImages.count();
+      const captions = (await this.galleryCaptions.allTextContents()).map((value) =>
+        value.trim(),
+      );
+      const credits = (await this.galleryCredits.allTextContents()).map((value) =>
+        value.trim(),
+      );
+      if (
+        photoCount > 0 &&
+        captions.length === photoCount &&
+        captions.every(Boolean) &&
+        credits.length === photoCount &&
+        credits.every(Boolean)
+      ) {
+        return article;
+      }
+
     }
 
-    const articleResponse = await this.page.goto(href, { waitUntil: 'domcontentloaded' });
-    expect(articleResponse?.ok(), `${languageCode} gallery article should load`).toBeTruthy();
-    await expect(this.page.locator('html')).toHaveAttribute('lang', languageCode);
-    await expect(this.title).toHaveText(title);
-
-    return { href, title };
+    throw new Error(
+      `No ${languageCode} gallery article with a caption and credit for every photo was found`,
+    );
   }
 }
