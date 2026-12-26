@@ -12,6 +12,7 @@
     "test:video": "playwright test tests/video-article-type/video-article-type.spec.ts",
     "test:live-blog": "playwright test tests/live-blog-article-type/live-blog-article-type.spec.ts",
     "test:latest-poll-editorspick": "playwright test tests/latest-poll-editorspick/latest-poll-editorspick.spec.ts",
+    "test:footer": "playwright test tests/footer/footer.spec.ts",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
