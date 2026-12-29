@@ -18,7 +18,7 @@ test.describe('Article detail page', () => {
     const article = new ArticleDetailPage(page);
     await article.openFirstEnglishSportsArticle();
 
-    await expect(article.publishedDate).toContainText('IST');
+    await expect(article.publishedDate).toContainText(/Published\s*:\s*.+\bIST/);
   });
 
   test('hero image and article content load when scrolling through the article', async ({ page }) => {
@@ -189,6 +189,8 @@ test.describe('Article detail page', () => {
     const article = new ArticleDetailPage(page);
     await article.openFirstEnglishSportsArticle();
 
+    await expect(article.shareStoryButton).toBeVisible();
+    await article.shareStoryButton.click();
     await expect(article.shareButtons).toHaveCount(3);
     await expect(page.getByRole('button', { name: 'Share on Facebook' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Share on X' })).toBeVisible();
