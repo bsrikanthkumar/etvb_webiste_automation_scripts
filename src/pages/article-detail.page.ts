@@ -21,7 +21,9 @@ export class ArticleDetailPage {
   }
 
   get publishedDate(): Locator {
-    return this.page.locator('[class*="article-page__pub-date-p"]');
+    return this.page
+      .locator('[class*="article-page__pub-date-p"]')
+      .filter({ hasText: /^\s*Published\s*:/i });
   }
 
   get heroImage(): Locator {
@@ -70,6 +72,10 @@ export class ArticleDetailPage {
 
   get shareButtons(): Locator {
     return this.page.locator('button[aria-label^="Share on"]');
+  }
+
+  get shareStoryButton(): Locator {
+    return this.page.getByRole('button', { name: 'Share story', exact: true });
   }
 
   async openFirstEnglishSportsArticle(): Promise<SelectedArticle> {
